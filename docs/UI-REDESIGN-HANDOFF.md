@@ -1,0 +1,32 @@
+# iServe — UI Redesign Handoff
+
+Last updated: 2026-12-18
+
+## Goal
+Deliver a professional, prestigious, accessible SwiftUI interface while preserving the project's existing secure, foreground-only server architecture and workflows.
+
+## Implemented on `design/premium-dashboard-2026`
+- Replaced the conventional top-of-list overview with a premium dark gradient status hero.
+- Added an immediately recognisable online/offline state indicator, with a distinct starting state.
+- Elevated Start/Stop Server into full-width primary actions; disabled start remains tied to coordinator readiness.
+- Added two compact live metric cards (request count and transferred bytes), rendered only for running sessions.
+- Reorganised the dashboard into status → controls → live metrics → shared folder → connections → additional mounts → activity/diagnostics.
+- Added consistent section icons, letterspaced eyebrow headings, midnight/navy palette, mint accents and compact toolbar status.
+- Retained folder import/recovery, additional mounts, security/profile/PHP controls, address copy, in-app preview, Bonjour, QR, logs and diagnostics unchanged.
+- Kept SwiftUI-generated decoration rather than embedding generated marketing mockups into a functioning interface.
+
+## Validation
+- Code was committed via GitHub's connected repository API.
+- No local macOS/Xcode toolchain is available in this environment, so build and actual iPhone/iPad visual acceptance remain unverified until GitHub Actions reports.
+- Test portrait and landscape on an iPhone and iPad, Dynamic Type accessibility sizes, VoiceOver navigation, running vs stopped state, and both regular/PHP targets.
+- Check `.listSectionSpacing` and toolbar APIs against the deployment floor (iOS 17), plus colour contrast and copy behavior.
+
+## Next visual milestones
+1. Build/CI feedback and resolve SwiftUI compiler or layout issues.
+2. Audit real-device screenshots for scroll density, accessible contrast, iPad width and small-screen truncation.
+3. Custom iServe icon and cohesive visual assets. Higgsfield concept artwork is exploratory, not included in the app target.
+4. Refine connection QR/preview surfaces and request activity as polished native sheets.
+5. Update outdated README milestone claims after verifying what is shipped, independently from this UI-only PR.
+
+## Non-goals
+No server protocol, PHP runtime, security, filesystem resolver or lifecycle changes in this visual-only iteration.
