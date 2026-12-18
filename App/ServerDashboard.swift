@@ -105,7 +105,7 @@ struct ServerDashboard: View {
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .tracking(1.2)
                     }
-                    .foregroundStyle(isRunning ? iServePalette.mint : .secondary)
+                    .foregroundStyle(isRunning ? iServePalette.mint : iServePalette.muted)
                     .accessibilityElement(children: .combine)
                 }
             }
