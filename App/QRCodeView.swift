@@ -16,6 +16,8 @@ struct QRCodeView: View {
                 .resizable()
                 .interpolation(.none)
                 .scaledToFit()
+                .padding(12)
+                .background(.white, in: RoundedRectangle(cornerRadius: 16))
                 .accessibilityLabel("QR code for \(string)")
         } else {
             ContentUnavailableView("QR Code Unavailable", systemImage: "qrcode")
