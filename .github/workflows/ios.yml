@@ -37,6 +37,51 @@ jobs:
           name: ios-test-results
           path: build/*.xcresult
           if-no-files-found: ignore
+  # Installable after the tester signs it on their own device. No Apple
+  # developer credentials or repository secrets are needed for this job.
+  # This is a device binary, not a simulator .app or an App Store release.
+  unsigned-ipa:
+    if: github.event_name == 'pull_request'
+    needs: ios
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build device application without signing
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project iServe.xcodeproj \
+            -scheme iServe \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          app="build/device/Build/Products/Release-iphoneos/iServe.app"
+          test -d "$app"
+          mkdir -p build/ipa/Payload
+          cp -R "$app" build/ipa/Payload/
+          (
+            cd build/ipa
+            zip -q -r ../iServe-unsigned-testing.ipa Payload
+          )
+          unzip -tq build/iServe-unsigned-testing.ipa
+      - name: Upload unsigned IPA for testers
+        uses: actions/upload-artifact@v4
+        with:
+          name: iServe-unsigned-testing-ipa
+          path: build/iServe-unsigned-testing.ipa
+          if-no-files-found: error
+          retention-days: 14
+
   ipa:
     if: github.event_name == 'workflow_dispatch' && inputs.build_ipa
     needs: ios

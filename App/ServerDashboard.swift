@@ -74,10 +74,13 @@ struct ServerDashboard: View {
         NavigationStack {
             List {
                 overviewSection
-                folderSection
-                additionalMountsSection
                 serverSection
+                if isRunning {
+                    connectionMetrics
+                }
+                folderSection
                 connectionsSection
+                additionalMountsSection
                 if isRunning {
                     alternateAddressesSection
                     recentRequestsSection
@@ -86,7 +89,28 @@ struct ServerDashboard: View {
                     }
                 }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(iServePalette.canvas.ignoresSafeArea())
+            .environment(\.defaultMinListRowHeight, 54)
             .navigationTitle("iServe")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(isRunning ? iServePalette.mint : Color.secondary)
+                            .frame(width: 7, height: 7)
+                        Text(isRunning ? "LIVE" : "OFFLINE")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .tracking(1.2)
+                    }
+                    .foregroundStyle(isRunning ? iServePalette.mint : iServePalette.muted)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .tint(iServePalette.mint)
+            .preferredColorScheme(.dark)
             .onChange(of: endpoint) { _, _ in didCopyEndpoint = false }
             .task {
                 guard !didRestore else { return }
@@ -147,22 +171,116 @@ struct ServerDashboard: View {
     @ViewBuilder
     private var overviewSection: some View {
         Section {
-            Label {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(coordinator.statusTitle)
-                        .font(.headline)
-                    Text("Choose a folder, start serving, then connect from another device.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 22) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text("YOUR PRIVATE SERVER")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .tracking(2.2)
+                            .foregroundStyle(iServePalette.mint)
+                        Text(isRunning ? "You're on air." : "Ready when you are.")
+                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .tracking(-0.8)
+                            .minimumScaleFactor(0.75)
+                            .lineLimit(1)
+                        Text(isRunning ? "Your files are available on your network." : "Your files. Your device. Your control.")
+                            .font(.subheadline)
+                            .foregroundStyle(iServePalette.muted)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: isRunning ? "network.badge.shield.half.filled" : "externaldrive.badge.wifi")
+                        .font(.system(size: 31, weight: .light))
+                        .foregroundStyle(iServePalette.mint)
+                        .frame(width: 64, height: 64)
+                        .background(iServePalette.mint.opacity(0.11), in: RoundedRectangle(cornerRadius: 21))
+                        .accessibilityHidden(true)
                 }
-            } icon: {
-                Image(systemName: "externaldrive.badge.wifi")
-                    .font(.title)
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
+                HStack(spacing: 9) {
+                    Circle()
+                        .fill(isRunning ? iServePalette.mint : (isBusy ? .orange : .gray))
+                        .frame(width: 8, height: 8)
+                    Text(isRunning ? "SERVER ONLINE" : isBusy ? "STARTING SERVER" : "SERVER OFFLINE")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .tracking(1.4)
+                    Spacer()
+                    Image(systemName: "lock.shield")
+                    Text("On-device")
+                        .font(.caption)
+                }
+                .foregroundStyle(iServePalette.muted)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 13)
+                .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 18)
+            .listRowBackground(
+                RoundedRectangle(cornerRadius: 24)
+                    .fill(
+                        LinearGradient(
+                            colors: [iServePalette.heroTop, iServePalette.heroBottom],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            )
         }
+        .listSectionSpacing(18)
+    }
+
+    @ViewBuilder
+    private var connectionMetrics: some View {
+        Section {
+            HStack(spacing: 12) {
+                metricCard(
+                    title: "REQUESTS",
+                    value: requestCount.formatted(),
+                    symbol: "arrow.up.right.arrow.down.left",
+                    hint: "This session"
+                )
+                metricCard(
+                    title: "TRANSFERRED",
+                    value: Self.byteFormatter.string(fromByteCount: Int64(bytesTransferred)),
+                    symbol: "arrow.up.right",
+                    hint: "This session"
+                )
+            }
+            .listRowInsets(EdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0))
+            .listRowBackground(Color.clear)
+        } header: {
+            sectionHeading("LIVE ACTIVITY", symbol: "waveform.path")
+        }
+    }
+
+    private func metricCard(title: String, value: String, symbol: String, hint: String) -> some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .tracking(1.3)
+                Spacer()
+                Image(systemName: symbol)
+            }
+            .foregroundStyle(iServePalette.muted)
+            Text(value)
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .minimumScaleFactor(0.55)
+                .lineLimit(1)
+                .monospacedDigit()
+            Text(hint)
+                .font(.caption2)
+                .foregroundStyle(iServePalette.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(17)
+        .background(iServePalette.surface, in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func sectionHeading(_ name: String, symbol: String) -> some View {
+        Label(name, systemImage: symbol)
+            .font(.system(size: 11, weight: .bold, design: .rounded))
+            .tracking(1.3)
+            .foregroundStyle(iServePalette.muted)
     }
 
     @ViewBuilder
@@ -189,7 +307,7 @@ struct ServerDashboard: View {
                     .accessibilityLabel("Folder error: \(message)")
             }
         } header: {
-            Text("Shared folder")
+            sectionHeading("SHARED FOLDER", symbol: "folder")
         } footer: {
             Text("The selected folder is remembered on this device. You can change or forget it at any time.")
         }
@@ -216,7 +334,7 @@ struct ServerDashboard: View {
             }
             .disabled(isBusy || isRunning)
         } header: {
-            Text("Additional folders")
+            sectionHeading("ADDITIONAL FOLDERS", symbol: "square.stack")
         } footer: {
             Text("Each additional folder is served at its own address, browse/download only — never writable, regardless of the server profile above. Adding or removing one only takes effect the next time the server starts.")
         }
@@ -245,22 +363,32 @@ struct ServerDashboard: View {
                 .disabled(isBusy || isRunning)
             LabeledContent("Status", value: serverStatusText)
             if isRunning {
-                Button("Stop Server", systemImage: "stop.fill", role: .destructive) {
-                    coordinator.stop()
+                Button(action: { coordinator.stop() }) {
+                    Label("Stop Server", systemImage: "stop.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(iServePalette.danger)
+                .listRowBackground(iServePalette.surface)
             } else {
-                Button("Start Server", systemImage: "play.fill") {
-                    coordinator.start()
+                Button(action: { coordinator.start() }) {
+                    Label(isBusy ? "Starting…" : "Start Server", systemImage: "play.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(iServePalette.mint)
+                .foregroundStyle(iServePalette.canvas)
                 .disabled(!canStart)
-                .accessibilityHint(
-                    canStart
+                .accessibilityHint(canStart
                     ? "Starts serving the selected folder to your local network."
-                    : "Choose a folder before starting the server."
-                )
+                    : "Choose a folder before starting the server.")
             }
         } header: {
-            Text("Server")
+            sectionHeading("SERVER CONTROLS", symbol: "server.rack")
         } footer: {
             Text(serverSectionFooterText)
         }
@@ -292,7 +420,8 @@ struct ServerDashboard: View {
 
     @ViewBuilder
     private var connectionsSection: some View {
-        Section("Connections") {
+        Section {
+
             if let endpoint {
                 Label(endpoint, systemImage: "network")
                     .textSelection(.enabled)
@@ -347,6 +476,8 @@ struct ServerDashboard: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+        } header: {
+            sectionHeading("CONNECT & SHARE", symbol: "network")
         }
     }
 
@@ -361,7 +492,7 @@ struct ServerDashboard: View {
                         .accessibilityLabel("\(entry.address.interfaceName): \(entry.copyValue)")
                 }
             } header: {
-                Text("Other Addresses")
+                sectionHeading("OTHER ADDRESSES", symbol: "wifi")
             } footer: {
                 Text("Other network interfaces this device has. Use one of these if the main address above isn't reachable.")
             }
@@ -370,7 +501,8 @@ struct ServerDashboard: View {
 
     @ViewBuilder
     private var recentRequestsSection: some View {
-        Section("Recent requests") {
+        Section {
+
             if recentEntries.isEmpty {
                 Text("No requests yet")
                     .foregroundStyle(.secondary)
@@ -379,6 +511,8 @@ struct ServerDashboard: View {
                     RequestLogEntryRow(entry: entry)
                 }
             }
+        } header: {
+            sectionHeading("RECENT REQUESTS", symbol: "clock.arrow.circlepath")
         }
     }
 
@@ -400,7 +534,7 @@ struct ServerDashboard: View {
                 }
             }
         } header: {
-            Text("PHP Diagnostics")
+            sectionHeading("PHP DIAGNOSTICS", symbol: "terminal")
         } footer: {
             Text("Warnings and errors from your PHP scripts, kept on this device only. Never shown to anyone connecting to the server.")
         }
@@ -451,4 +585,14 @@ private struct PHPDiagnosticEntryRow: View {
 
 #Preview {
     ServerDashboard(coordinator: ServerCoordinator())
+}
+
+private enum iServePalette {
+    static let canvas = Color(red: 0.045, green: 0.067, blue: 0.098)
+    static let surface = Color(red: 0.087, green: 0.122, blue: 0.165)
+    static let heroTop = Color(red: 0.10, green: 0.24, blue: 0.29)
+    static let heroBottom = Color(red: 0.065, green: 0.105, blue: 0.16)
+    static let mint = Color(red: 0.39, green: 0.89, blue: 0.78)
+    static let muted = Color(red: 0.67, green: 0.76, blue: 0.80)
+    static let danger = Color(red: 0.78, green: 0.29, blue: 0.31)
 }

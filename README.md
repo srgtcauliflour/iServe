@@ -38,3 +38,11 @@ The app foundation now includes a SwiftUI dashboard, coordinator lifecycle bound
 unit test target and macOS CI. Files folder selection, saved bookmarks and recoverable folder-access errors are
 implemented. **HTTP serving is not implemented yet.** See [Development guide](docs/DEVELOPMENT.md) for Xcode project
 generation, simulator tests, validation limits and the next implementation tasks.
+
+## Interface refresh (December 2026)
+
+A premium dark-mode dashboard visual refresh is under review on `design/premium-dashboard-2026`. It adds a prominent server-status panel, improved start/stop controls, session metrics and refined connection/configuration presentation without changing the underlying foreground-only server lifecycle. See [UI redesign handoff](docs/UI-REDESIGN-HANDOFF.md) for implementation details and validation requirements.
+
+## Testing the redesigned app
+
+Pull request #42 runs GitHub Actions iPhone/iPad checks and, once they pass, builds an **unsigned iPhoneOS IPA** as the `iServe-unsigned-testing-ipa` artifact. Open the PR's **Checks** → **iOS build and tests** workflow run → **Artifacts**, download the artifact, then sign the contained `iServe-unsigned-testing.ipa` with your own Apple provisioning profile/certificate before installation. This is not an App Store-signed binary; the existing manual signed release workflow remains separate.
