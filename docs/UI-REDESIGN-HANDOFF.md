@@ -13,7 +13,12 @@ Deliver a professional, prestigious, accessible SwiftUI interface while preservi
 - Reorganised the dashboard into status → controls → live metrics → shared folder → connections → additional mounts → activity/diagnostics.
 - Added consistent section icons, letterspaced eyebrow headings, midnight/navy palette, mint accents and compact toolbar status.
 - Retained folder import/recovery, additional mounts, security/profile/PHP controls, address copy, in-app preview, Bonjour, QR, logs and diagnostics unchanged.
+- Refined the embedded site-preview sheet with an explicit local endpoint strip and coordinated dark tint.
+- Added a scannable white quiet-zone presentation around QR codes without changing QR encoding or generation.
 - Kept SwiftUI-generated decoration rather than embedding generated marketing mockups into a functioning interface.
+
+## Higgsfield art direction
+A portrait visual concept was generated on 2026-12-18 with Higgsfield (Seedream 5.5). Reference image: https://d8j0ntlcm91z4.cloudfront.net/user_3NdD6QSstcJMm9NeoVBlWFQu7F8/hf_20261218_052527_1aaabc43-23c9-4b6f-b026-5cb5ca08a689.png . This is a design reference only, **not** a bundled production asset. Production assets must be licensed, optimised, shipped locally, and verified in Xcode.
 
 ## Validation
 - Code was committed via GitHub's connected repository API.
