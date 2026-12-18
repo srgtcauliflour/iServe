@@ -64,7 +64,27 @@ struct InAppBrowserSheet: View {
                     )
                 }
             }
-            .navigationTitle(url.host ?? "Preview")
+            .background(Color(red: 0.045, green: 0.067, blue: 0.098))
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack(spacing: 9) {
+                    Image(systemName: "network")
+                        .foregroundStyle(Color(red: 0.39, green: 0.89, blue: 0.78))
+                    Text(url.absoluteString)
+                        .font(.system(.caption, design: .monospaced))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled)
+                    Spacer(minLength: 4)
+                    Image(systemName: "lock.shield")
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Local server")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Color(red: 0.087, green: 0.122, blue: 0.165))
+            }
+            .navigationTitle("Site Preview")
+            .tint(Color(red: 0.39, green: 0.89, blue: 0.78))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
