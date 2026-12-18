@@ -38,3 +38,7 @@ The app foundation now includes a SwiftUI dashboard, coordinator lifecycle bound
 unit test target and macOS CI. Files folder selection, saved bookmarks and recoverable folder-access errors are
 implemented. **HTTP serving is not implemented yet.** See [Development guide](docs/DEVELOPMENT.md) for Xcode project
 generation, simulator tests, validation limits and the next implementation tasks.
+
+## Interface refresh (December 2026)
+
+A premium dark-mode dashboard visual refresh is under review on `design/premium-dashboard-2026`. It adds a prominent server-status panel, improved start/stop controls, session metrics and refined connection/configuration presentation without changing the underlying foreground-only server lifecycle. See [UI redesign handoff](docs/UI-REDESIGN-HANDOFF.md) for implementation details and validation requirements.
