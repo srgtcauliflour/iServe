@@ -75,9 +75,9 @@ struct InAppBrowserSheet: View {
                         .truncationMode(.middle)
                         .textSelection(.enabled)
                     Spacer(minLength: 4)
-                    Image(systemName: "lock.shield")
+                    Image(systemName: "wifi")
                         .foregroundStyle(.secondary)
-                        .accessibilityLabel("Local server")
+                        .accessibilityLabel("Local network address")
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
